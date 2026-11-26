@@ -3,6 +3,7 @@ package services
 import (
 	"github.com/iamrajatsharma/user-crud-app/models"
 	"github.com/iamrajatsharma/user-crud-app/repositories"
+	"github.com/iamrajatsharma/user-crud-app/utils"
 )
 
 type UserService struct {
@@ -51,6 +52,15 @@ func (user *UserService) DeleteUser(id string) (string, error) {
 }
 
 func (user *UserService) AddUser(input models.UpdateUser) (models.GetUser, error) {
+
+	hashedPassword, err := utils.HashPassword(input.Password)
+
+	if err != nil {
+		return models.GetUser{}, err
+	}
+
+	input.Password = hashedPassword
+
 	resp, err := user.UserRepo.AddUser(input)
 	if err != nil {
 		return models.GetUser{}, err
